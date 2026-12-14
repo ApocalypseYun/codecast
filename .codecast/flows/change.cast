@@ -9,12 +9,14 @@ digraph change {
   local_ci_fix [label="Fix Local CI", backend=subject, max_visits=3, prompt="@change/local_ci_fix.md"]
   local_ci_fix -> local_ci
   // A change to CI goes to a person before it lands (decision qd74qyp): edits_ci.sh says whether the change touches the
-  // workflows, .codecast or [line] ci_paths, and Decide asks; a question typed on the card goes to the reviewer. Decide's
-  // approval comes back through Edits CI? on its way to Land, which lets it pass.
+  // workflows, .codecast or [line] ci_paths, and Decide's presenter puts it to them, with that as its why. Decide's
+  // approval comes back through Edits CI? on its way to Land, which lets it pass. A presenter that posted no card
+  // (it failed, or stood down) stops the run for the flow's machine owner, as the library's Decide does.
   edits_ci [before="land", label="Edits CI?", shape=parallelogram, script="@change/edits_ci.sh", timeout=120, fix="ci_decide"]
-  ci_decide [flow="decide", answerer="direct_review", asks_if="it edits CI", question="$edits_ci.output"]
+  ci_decide [flow="decide", asks_if="it edits CI", why="$edits_ci.output"]
   ci_dropped [shape=Msquare, label="Dropped", stop="$stop_reason"]
   ci_decide -> land
   ci_decide -> direct_revise [condition="outcome = failure and ci_decide.exit = revise", label="revise"]
   ci_decide -> ci_dropped [condition="outcome = failure and ci_decide.exit = dropped", label="dropped"]
+  ci_decide -> unasked [condition="outcome = failure and ci_decide.exit != revise and ci_decide.exit != dropped", label="nobody asked"]
 }

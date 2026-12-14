@@ -3,7 +3,7 @@
 # workflows, codecast's own config, and `[line] ci_paths` as the default branch's line.toml names them, never the
 # change's own copy.
 #   exit 0  the change edits none of it: Land
-#   exit 1  it does: stdout is the card's question, and Decide asks the person
+#   exit 1  it does: stdout is why a person decides, Decide's presenter's lead for the card
 # Decide's approval comes back here on its way to Land (the placement before Land takes every way into it), and passes.
 case "$sent_back_from" in ci_decide*) echo "A person approved this change to CI."; exit 0;; esac
 wt="$(cast ws path $worktree 2>/dev/null)"
