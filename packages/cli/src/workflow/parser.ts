@@ -265,7 +265,8 @@ export function resolveFlowSource(slug: string, dir: string | undefined, read: R
       const f = path.join(d, ".codecast", "flows", `${name}.cast`);
       const text = read(f);
       if (text !== null) return { src: text, dir: path.dirname(f), file: f };
-      if (path.dirname(d) === d) break;
+      // A repository's root ends the search: a worktree nested in another checkout never reads that checkout's flows.
+      if (path.dirname(d) === d || fs.existsSync(path.join(d, ".git"))) break;
     }
   }
   const shipped = Object.prototype.hasOwnProperty.call(BUILTIN_WORKFLOW_TEMPLATES, name) ? BUILTIN_WORKFLOW_TEMPLATES[name] : undefined;
