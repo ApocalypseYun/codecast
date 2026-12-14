@@ -22,6 +22,6 @@ hit="$(FILES="$files" PROFILE="$profile" bun -e '
 ')"
 [ -z "$hit" ] && { echo "This change edits no CI file."; exit 0; }
 cast task comment "$task_id" "This change edits CI, so CI can't vouch for it: a person decides whether it lands." -t review >/dev/null 2>&1
-printf 'This change edits CI, so CI cannot vouch for it. Approve to land it on %s, revise to send a note to its session, or drop it.\n\nThe CI files it changes:\n' "$default_branch"
+printf 'Every change to CI goes to a person before it lands on %s: that is the rule here, since CI cannot vouch for a change to itself.\n\nThe CI files it changes:\n' "$default_branch"
 printf '%s\n' "$hit" | sed 's/^/- `/; s/$/`/'
 exit 1
